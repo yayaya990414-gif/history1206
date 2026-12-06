@@ -1,0 +1,796 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>1820–2022 東亞各國移入美國流量變化 — 動態桑基圖</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --accent: #1d4ed8;
+      --accent-soft: #eff6ff;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 24px 20px 40px;
+      font-family: "Microsoft JhengHei", "PingFang TC", "Noto Sans TC", system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    .container {
+      max-width: 1220px;
+      margin: 0 auto;
+    }
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    h1 {
+      margin: 0 0 4px;
+      font-size: 1.58rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+    .subtitle {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px 22px;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+      margin-bottom: 16px;
+    }
+    .top-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 14px;
+    }
+    .period-banner {
+      display: flex;
+      align-items: baseline;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+    .period-badge {
+      font-size: 1.45rem;
+      font-weight: 800;
+      color: var(--accent);
+      background: var(--accent-soft);
+      padding: 4px 14px;
+      border-radius: 10px;
+      border: 1px solid #bfdbfe;
+      font-variant-numeric: tabular-nums;
+    }
+    .period-stats {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      font-size: 0.9rem;
+      color: #334155;
+    }
+    .period-stats strong {
+      color: var(--text);
+      font-variant-numeric: tabular-nums;
+    }
+    .btn-group {
+      display: inline-flex;
+      background: #f1f5f9;
+      padding: 4px;
+      border-radius: 10px;
+      gap: 4px;
+    }
+    .mode-btn {
+      border: none;
+      background: transparent;
+      padding: 7px 12px;
+      border-radius: 7px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: #475569;
+      cursor: pointer;
+      font-family: inherit;
+      transition: all 0.15s ease;
+    }
+    .mode-btn:hover { color: var(--text); }
+    .mode-btn.active {
+      background: #ffffff;
+      color: var(--accent);
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
+    }
+    .sankey-wrap {
+      width: 100%;
+      overflow-x: auto;
+    }
+    svg#sankeySvg {
+      display: block;
+      width: 100%;
+      min-width: 860px;
+      height: auto;
+      user-select: none;
+    }
+    .flow-path {
+      transition: fill-opacity 0.15s ease;
+      cursor: pointer;
+    }
+    /* Timeline Section */
+    .timeline-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px 22px 18px;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+      margin-bottom: 16px;
+    }
+    .controls-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    .play-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .ctrl-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      border: 1px solid var(--border);
+      background: #ffffff;
+      color: var(--text);
+      padding: 8px 14px;
+      border-radius: 9px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+      transition: all 0.15s ease;
+    }
+    .ctrl-btn:hover {
+      background: #f1f5f9;
+      border-color: #cbd5e1;
+    }
+    .ctrl-btn.primary {
+      background: #1d4ed8;
+      color: #ffffff;
+      border-color: #1d4ed8;
+      min-width: 104px;
+      justify-content: center;
+    }
+    .ctrl-btn.primary:hover {
+      background: #1e40af;
+      border-color: #1e40af;
+    }
+    .ctrl-btn.primary.paused {
+      background: #0f766e;
+      border-color: #0f766e;
+    }
+    .ctrl-btn.primary.paused:hover {
+      background: #115e59;
+      border-color: #115e59;
+    }
+    .speed-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.84rem;
+      color: var(--muted);
+    }
+    .speed-btn {
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      color: #475569;
+      padding: 5px 10px;
+      border-radius: 6px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .speed-btn.active {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border-color: #93c5fd;
+    }
+    .slider-wrap {
+      padding: 4px 2px 8px;
+    }
+    input[type="range"]#timelineSlider {
+      width: 100%;
+      accent-color: #1d4ed8;
+      cursor: pointer;
+      height: 6px;
+    }
+    .ticks-grid {
+      display: grid;
+      grid-template-columns: repeat(23, minmax(0, 1fr));
+      gap: 3px;
+      margin-top: 8px;
+    }
+    .tick-btn {
+      border: 1px solid transparent;
+      background: #f1f5f9;
+      color: #475569;
+      border-radius: 5px;
+      padding: 5px 2px;
+      font-size: 0.69rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: center;
+      font-family: inherit;
+      transition: all 0.12s ease;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .tick-btn:hover {
+      background: #e2e8f0;
+      color: var(--text);
+    }
+    .tick-btn.active {
+      background: #1d4ed8;
+      color: #ffffff;
+      box-shadow: 0 1px 3px rgba(29, 78, 216, 0.35);
+    }
+    .tooltip {
+      position: fixed;
+      pointer-events: none;
+      background: rgba(15, 23, 42, 0.95);
+      color: #f8fafc;
+      padding: 11px 14px;
+      border-radius: 10px;
+      font-size: 0.84rem;
+      min-width: 240px;
+      box-shadow: 0 10px 25px rgba(15, 23, 42, 0.25);
+      opacity: 0;
+      transition: opacity 0.1s ease;
+      z-index: 1000;
+    }
+    .tooltip-title {
+      font-weight: 700;
+      font-size: 0.92rem;
+      margin-bottom: 6px;
+      padding-bottom: 5px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.16);
+    }
+    .tooltip-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 14px;
+      margin: 3px 0;
+    }
+    footer {
+      padding: 14px 18px;
+      background: #f1f5f9;
+      border-radius: 10px;
+      color: #334155;
+      font-size: 0.86rem;
+    }
+    footer strong { color: #0f172a; }
+    @media (max-width: 900px) {
+      .ticks-grid {
+        grid-template-columns: repeat(8, minmax(0, 1fr));
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>1820–2022 東亞各國移入美國流量變化（動態桑基圖）</h1>
+        <p class="subtitle">呈現不同時間段由東亞各最後居住國／地區（1906 年前為原籍國）移入美國取得合法永久居民（LPR）的流量分布與比例變化</p>
+      </div>
+    </header>
+
+    <div class="card">
+      <div class="top-bar">
+        <div class="period-banner">
+          <div class="period-badge" id="periodBadge">1820 to 1829</div>
+          <div class="period-stats" id="periodStats"></div>
+        </div>
+        <div class="btn-group" role="tablist" aria-label="圖表比例模式">
+          <button class="mode-btn active" data-mode="ea_share">東亞內部比例（固定高度）</button>
+          <button class="mode-btn" data-mode="ea_scale">東亞流量規模（跨時期對比）</button>
+          <button class="mode-btn" data-mode="world_share">佔美國全體移民對照</button>
+        </div>
+      </div>
+
+      <div class="sankey-wrap">
+        <svg id="sankeySvg" viewBox="0 0 1140 430"></svg>
+      </div>
+    </div>
+
+    <div class="timeline-card">
+      <div class="controls-row">
+        <div class="play-controls">
+          <button class="ctrl-btn primary" id="playPauseBtn" type="button">⏸ 暫停</button>
+          <button class="ctrl-btn" id="prevBtn" type="button">⏮ 上一時段</button>
+          <button class="ctrl-btn" id="nextBtn" type="button">⏭ 下一時段</button>
+          <span id="playStatusText" style="font-size:0.84rem;color:#64748b;margin-left:6px;">自動播放中（逐時間段切換）</span>
+        </div>
+        <div class="speed-group">
+          <span>播放速度：</span>
+          <button class="speed-btn" data-ms="2000" type="button">慢速 (2.0s)</button>
+          <button class="speed-btn active" data-ms="1200" type="button">標準 (1.2s)</button>
+          <button class="speed-btn" data-ms="650" type="button">快速 (0.65s)</button>
+        </div>
+      </div>
+      <div class="slider-wrap">
+        <input type="range" id="timelineSlider" min="0" max="22" step="1" value="0" aria-label="時間軸滑桿" />
+      </div>
+      <div class="ticks-grid" id="ticksGrid"></div>
+    </div>
+
+    <footer>
+      <div><strong>資料來源：美國國土安全部移民統計年鑑 2022</strong>（U.S. Department of Homeland Security, Office of Homeland Security Statistics, <em>Yearbook of Immigration Statistics 2022</em> — Table 2）</div>
+      <div style="margin-top:4px;color:#64748b;">註：1. 1906 年前係依原籍國統計，1906 年起依最後居住國統計。2. 「Korea」包含南韓與北韓；澳門、蒙古在原年鑑 Table 2 未單獨列項。3. 在「東亞流量規模」模式下，為避免極早期（1820–1849 年僅 3–32 人）完全消失，極小流量保留最低視覺寬度並於標籤顯示精確人數。</div>
+    </footer>
+  </div>
+
+  <div class="tooltip" id="tooltip"></div>
+
+  <script>
+    const DATA = {"periods": ["1820 to 1829", "1830 to 1839", "1840 to 1849", "1850 to 1859", "1860 to 1869", "1870 to 1879", "1880 to 1889", "1890 to 1899", "1900 to 1909", "1910 to 1919", "1920 to 1929", "1930 to 1939", "1940 to 1949", "1950 to 1959", "1960 to 1969", "1970 to 1979", "1980 to 1989", "1990 to 1999", "2000 to 2009", "2010 to 2019", "2020", "2021", "2022"], "countries": [{"label": "China（中國）", "values": [3, 8, 32, 35933, 54028, 133139, 65797, 15268, 19884, 20916, 30648, 5874, 16072, 8836, 14060, 17627, 170897, 342058, 591711, 707314, 39642, 48072, 62022]}, {"label": "Hong Kong（香港）", "values": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 13781, 67047, 117350, 112132, 116894, 57583, 27341, 2143, 1602, 2564]}, {"label": "Japan（日本）", "values": [0, 0, 0, 0, 138, 193, 1583, 13998, 139712, 77125, 42057, 2683, 1557, 41968, 40956, 52812, 44150, 66582, 84552, 59145, 4153, 4336, 4248]}, {"label": "Korea（韓國，含南北韓）", "values": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 83, 4845, 27048, 241192, 322708, 179770, 209758, 201059, 16021, 12352, 14899]}, {"label": "Taiwan（台灣）", "values": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 721, 15657, 83155, 119051, 132647, 92657, 53860, 4759, 4233, 4714]}], "ea_totals": [3, 8, 32, 35933, 54166, 133332, 67380, 29266, 159596, 98041, 72705, 8557, 17712, 70151, 164768, 512136, 768938, 837951, 1036261, 1048719, 66718, 70595, 88447], "all_totals": [128502, 538381, 1427337, 2814554, 2081261, 2742137, 5248568, 3694294, 8202388, 6347380, 4295510, 699375, 856608, 2499268, 3213749, 4248203, 6244379, 9775398, 10299430, 10633446, 707362, 740002, 1018349]};
+    const COUNTRY_META = [
+      { key: "China", short: "中國 China", color: "#1d4ed8", light: "rgba(29, 78, 216, 0.42)" },
+      { key: "Hong Kong", short: "香港 Hong Kong", color: "#ec4899", light: "rgba(236, 72, 153, 0.42)" },
+      { key: "Japan", short: "日本 Japan", color: "#f59e0b", light: "rgba(245, 158, 11, 0.42)" },
+      { key: "Korea", short: "韓國 Korea", color: "#0ea5e9", light: "rgba(14, 165, 233, 0.42)" },
+      { key: "Taiwan", short: "台灣 Taiwan", color: "#10b981", light: "rgba(16, 185, 129, 0.42)" },
+    ];
+    const WORLD_OTHER_META = {
+      key: "WorldOther",
+      short: "世界其他地區（非東亞）",
+      color: "#94a3b8",
+      light: "rgba(148, 163, 184, 0.30)"
+    };
+
+    let currentIdx = 0;
+    let isPlaying = true;
+    let intervalMs = 1200;
+    let timerId = null;
+    let viewMode = "ea_share"; // "ea_share" | "ea_scale" | "world_share"
+    let hoveredKey = null;
+
+    // Animation state for smooth transitions
+    let animFrame = null;
+    let currentLayout = null;
+    let targetLayout = null;
+
+    const fmtNum = (n) => Math.round(n).toLocaleString("zh-TW");
+    const maxEASum = Math.max(...DATA.ea_totals);
+
+    function shortTickLabel(p) {
+      if (p.includes(" to ")) {
+        const parts = p.split(" to ");
+        return parts[0] + "–" + parts[1].slice(2);
+      }
+      return p;
+    }
+
+    // Build layout geometry for a given period index & viewMode
+    function computeLayout(pIdx, mode) {
+      const W = 1140, H = 430;
+      const topPad = 26, bottomPad = 24;
+      const availH = H - topPad - bottomPad;
+      const xLeft = 220;
+      const nodeW = 24;
+      const xRight = 830;
+
+      const eaTotal = DATA.ea_totals[pIdx];
+      const allTotal = DATA.all_totals[pIdx];
+      const otherTotal = Math.max(0, allTotal - eaTotal);
+
+      let items = DATA.countries.map((c, idx) => ({
+        idx,
+        meta: COUNTRY_META[idx],
+        value: c.values[pIdx],
+        eaPct: eaTotal > 0 ? (c.values[pIdx] / eaTotal) * 100 : 0,
+        allPct: allTotal > 0 ? (c.values[pIdx] / allTotal) * 100 : 0,
+      }));
+
+      if (mode === "world_share") {
+        items.push({
+          idx: 5,
+          meta: WORLD_OTHER_META,
+          value: otherTotal,
+          eaPct: null,
+          allPct: allTotal > 0 ? (otherTotal / allTotal) * 100 : 0,
+        });
+      }
+
+      const gap = 14;
+      const totalGap = gap * (items.length - 1);
+      const maxFlowArea = availH - totalGap; // height available for bars on left
+
+      // Determine target right-side total height and per-item flow height
+      let denom = eaTotal;
+      let destHeight = maxFlowArea;
+      if (mode === "world_share") {
+        denom = allTotal;
+        destHeight = maxFlowArea;
+      } else if (mode === "ea_scale") {
+        denom = maxEASum;
+        destHeight = eaTotal > 0 ? Math.max(12, (eaTotal / maxEASum) * maxFlowArea) : 12;
+      }
+
+      // Compute raw heights
+      const minNodeBox = 18; // keep label readable even if flow = 0
+      const flowHeights = items.map(it => {
+        if (it.value <= 0) return 0;
+        const h = denom > 0 ? (it.value / denom) * maxFlowArea : 0;
+        return Math.max(mode === "ea_scale" ? 2.5 : 3, h);
+      });
+
+      // Normalize if min-height clamping pushed total slightly over maxFlowArea
+      const sumFlowH = flowHeights.reduce((a, b) => a + b, 0);
+      if (sumFlowH > maxFlowArea && sumFlowH > 0) {
+        const ratio = maxFlowArea / sumFlowH;
+        for (let i = 0; i < flowHeights.length; i++) {
+          flowHeights[i] *= ratio;
+        }
+      }
+      const actualDestH = flowHeights.reduce((a, b) => a + b, 0);
+
+      // Left node boxes (each has visual box height >= minNodeBox, centered vertically in the chart)
+      const leftBoxHeights = flowHeights.map(fh => Math.max(minNodeBox, fh));
+      const totalLeftSpan = leftBoxHeights.reduce((a, b) => a + b, 0) + totalGap;
+      let leftCursor = topPad + Math.max(0, (availH - totalLeftSpan) / 2);
+
+      // Right destination bar centered vertically
+      const rightTop = topPad + Math.max(0, (availH - actualDestH) / 2);
+      let rightCursor = rightTop;
+
+      const nodes = items.map((it, i) => {
+        const boxH = leftBoxHeights[i];
+        const fh = flowHeights[i];
+        const leftY = leftCursor;
+        const flowSrcY0 = leftY + (boxH - fh) / 2;
+        const flowSrcY1 = flowSrcY0 + fh;
+
+        const flowDstY0 = rightCursor;
+        const flowDstY1 = rightCursor + fh;
+
+        leftCursor += boxH + gap;
+        rightCursor += fh;
+
+        return {
+          key: it.meta.key,
+          short: it.meta.short,
+          color: it.meta.color,
+          light: it.meta.light,
+          value: it.value,
+          eaPct: it.eaPct,
+          allPct: it.allPct,
+          leftX: xLeft,
+          leftY,
+          leftH: boxH,
+          flowH: fh,
+          srcY0: flowSrcY0,
+          srcY1: flowSrcY1,
+          dstY0: flowDstY0,
+          dstY1: flowDstY1,
+        };
+      });
+
+      return {
+        pIdx,
+        mode,
+        eaTotal,
+        allTotal,
+        xLeft,
+        xRight,
+        nodeW,
+        rightTop,
+        rightH: Math.max(18, actualDestH),
+        nodes,
+      };
+    }
+
+    function lerp(a, b, t) {
+      return a + (b - a) * t;
+    }
+
+    function easeInOut(t) {
+      return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+    }
+
+    function interpolateLayout(fromL, toL, t) {
+      if (!fromL || fromL.nodes.length !== toL.nodes.length) return toL;
+      const nodes = toL.nodes.map((tn, i) => {
+        const fn = fromL.nodes[i];
+        return {
+          ...tn,
+          value: lerp(fn.value, tn.value, t),
+          eaPct: tn.eaPct === null ? null : lerp(fn.eaPct ?? 0, tn.eaPct, t),
+          allPct: lerp(fn.allPct, tn.allPct, t),
+          leftY: lerp(fn.leftY, tn.leftY, t),
+          leftH: lerp(fn.leftH, tn.leftH, t),
+          flowH: lerp(fn.flowH, tn.flowH, t),
+          srcY0: lerp(fn.srcY0, tn.srcY0, t),
+          srcY1: lerp(fn.srcY1, tn.srcY1, t),
+          dstY0: lerp(fn.dstY0, tn.dstY0, t),
+          dstY1: lerp(fn.dstY1, tn.dstY1, t),
+        };
+      });
+      return {
+        ...toL,
+        rightTop: lerp(fromL.rightTop, toL.rightTop, t),
+        rightH: lerp(fromL.rightH, toL.rightH, t),
+        nodes,
+      };
+    }
+
+    function ribbonPath(x0, y0a, y0b, x1, y1a, y1b) {
+      const cx = (x0 + x1) / 2;
+      return `M ${x0} ${y0a} C ${cx} ${y0a}, ${cx} ${y1a}, ${x1} ${y1a} L ${x1} ${y1b} C ${cx} ${y1b}, ${cx} ${y0b}, ${x0} ${y0b} Z`;
+    }
+
+    function renderSankey(layout, finalDataLayout) {
+      const svg = document.getElementById("sankeySvg");
+      const { xLeft, xRight, nodeW, rightTop, rightH, nodes, mode } = layout;
+      const srcExitX = xLeft + nodeW;
+      const dstEnterX = xRight;
+
+      let parts = [];
+
+      // Column headers
+      parts.push(`<text x="${xLeft + nodeW}" y="14" text-anchor="end" font-size="12" font-weight="700" fill="#475569">來源國／最後居住國</text>`);
+      const rightHeader = mode === "world_share" ? "美國全體合法永久居民 (LPR)" : "美國（東亞移入總和）";
+      parts.push(`<text x="${xRight}" y="14" text-anchor="start" font-size="12" font-weight="700" fill="#475569">${rightHeader}</text>`);
+
+      // Draw ribbons first
+      nodes.forEach((n, idx) => {
+        if (n.flowH <= 0.15) return;
+        const isDimmed = hoveredKey !== null && hoveredKey !== n.key;
+        const opacity = hoveredKey === n.key ? 0.82 : isDimmed ? 0.16 : 0.62;
+        const d = ribbonPath(srcExitX, n.srcY0, n.srcY1, dstEnterX, n.dstY0, n.dstY1);
+        parts.push(`<path class="flow-path" data-idx="${idx}" d="${d}" fill="${n.color}" fill-opacity="${opacity}" />`);
+      });
+
+      // Draw left nodes and labels
+      nodes.forEach((n, idx) => {
+        const isDimmed = hoveredKey !== null && hoveredKey !== n.key;
+        const op = isDimmed ? 0.35 : 1;
+        const disp = finalDataLayout.nodes[idx];
+        const pctLabel = mode === "world_share"
+          ? `${disp.allPct.toFixed(1)}%`
+          : `${disp.eaPct.toFixed(1)}%`;
+
+        parts.push(`<g class="node-group" data-idx="${idx}" style="cursor:pointer;opacity:${op}">`);
+        parts.push(`<rect x="${xLeft}" y="${n.leftY}" width="${nodeW}" height="${n.leftH}" rx="4" fill="${n.color}" />`);
+        const cy = n.leftY + n.leftH / 2;
+        parts.push(`<text x="${xLeft - 10}" y="${cy - 2}" text-anchor="end" font-size="12.5" font-weight="700" fill="#0f172a">${n.short}</text>`);
+        parts.push(`<text x="${xLeft - 10}" y="${cy + 13}" text-anchor="end" font-size="11" fill="#475569">${fmtNum(disp.value)} 人 (${pctLabel})</text>`);
+
+        // Flow percentage badge near right side if ribbon is tall enough
+        if (n.flowH >= 17) {
+          const rcy = (n.dstY0 + n.dstY1) / 2;
+          parts.push(`<text x="${xRight - 10}" y="${rcy + 4}" text-anchor="end" font-size="10.5" font-weight="700" fill="#ffffff" style="pointer-events:none;text-shadow:0 1px 2px rgba(0,0,0,0.35)">${pctLabel}</text>`);
+        }
+        parts.push(`</g>`);
+      });
+
+      // Draw right destination node
+      const destColor = mode === "world_share" ? "#0f172a" : "#1e3a8a";
+      parts.push(`<rect x="${xRight}" y="${rightTop}" width="${nodeW}" height="${rightH}" rx="5" fill="${destColor}" />`);
+      const rCenterY = rightTop + rightH / 2;
+      const destCount = mode === "world_share" ? finalDataLayout.allTotal : finalDataLayout.eaTotal;
+      const destPct = finalDataLayout.allTotal > 0 ? (finalDataLayout.eaTotal / finalDataLayout.allTotal * 100).toFixed(2) : "0.00";
+      parts.push(`<text x="${xRight + nodeW + 12}" y="${rCenterY - 8}" text-anchor="start" font-size="13.5" font-weight="800" fill="#0f172a">${mode === "world_share" ? "美國全體 LPR" : "移入美國（東亞）"}</text>`);
+      parts.push(`<text x="${xRight + nodeW + 12}" y="${rCenterY + 10}" text-anchor="start" font-size="12" font-weight="600" fill="#1d4ed8">${fmtNum(destCount)} 人</text>`);
+      parts.push(`<text x="${xRight + nodeW + 12}" y="${rCenterY + 26}" text-anchor="start" font-size="11" fill="#64748b">東亞佔全體 ${destPct}%</text>`);
+
+      svg.innerHTML = parts.join("");
+
+      // Hover interaction
+      svg.querySelectorAll(".flow-path, .node-group").forEach(el => {
+        el.addEventListener("mouseenter", (e) => {
+          const idx = Number(el.dataset.idx);
+          hoveredKey = finalDataLayout.nodes[idx].key;
+          renderSankey(currentLayout || finalDataLayout, finalDataLayout);
+          showTooltip(idx, finalDataLayout, e);
+        });
+        el.addEventListener("mousemove", positionTooltip);
+        el.addEventListener("mouseleave", () => {
+          hoveredKey = null;
+          document.getElementById("tooltip").style.opacity = "0";
+          renderSankey(currentLayout || finalDataLayout, finalDataLayout);
+        });
+      });
+    }
+
+    function showTooltip(idx, finalDataLayout, e) {
+      const n = finalDataLayout.nodes[idx];
+      const tooltip = document.getElementById("tooltip");
+      const periodName = DATA.periods[finalDataLayout.pIdx];
+      const eaLine = n.eaPct !== null
+        ? `<div class="tooltip-row"><span>佔東亞移民比例</span><strong>${n.eaPct.toFixed(2)}%</strong></div>`
+        : "";
+      tooltip.innerHTML = `
+        <div class="tooltip-title">${periodName}｜${n.short} → 美國</div>
+        <div class="tooltip-row"><span>移入人數</span><strong>${fmtNum(n.value)} 人</strong></div>
+        ${eaLine}
+        <div class="tooltip-row"><span>佔美國全體移民比例</span><strong>${n.allPct.toFixed(2)}%</strong></div>
+        <div class="tooltip-row" style="margin-top:6px;padding-top:5px;border-top:1px dashed rgba(255,255,255,0.2)">
+          <span>當期東亞總和</span><strong>${fmtNum(finalDataLayout.eaTotal)} 人</strong>
+        </div>
+        <div class="tooltip-row"><span>當期全體總和</span><strong>${fmtNum(finalDataLayout.allTotal)} 人</strong></div>
+      `;
+      tooltip.style.opacity = "1";
+      positionTooltip(e);
+    }
+
+    function positionTooltip(e) {
+      const tooltip = document.getElementById("tooltip");
+      const pad = 14;
+      let x = e.clientX + pad;
+      let y = e.clientY + pad;
+      const rect = tooltip.getBoundingClientRect();
+      if (x + rect.width > window.innerWidth - 10) x = e.clientX - rect.width - pad;
+      if (y + rect.height > window.innerHeight - 10) y = e.clientY - rect.height - pad;
+      tooltip.style.left = x + "px";
+      tooltip.style.top = y + "px";
+    }
+
+    function updateHeaderAndTimeline(pIdx) {
+      document.getElementById("periodBadge").textContent = DATA.periods[pIdx];
+      const ea = DATA.ea_totals[pIdx];
+      const all = DATA.all_totals[pIdx];
+      const pct = all > 0 ? (ea / all * 100).toFixed(2) : "0.00";
+      document.getElementById("periodStats").innerHTML = `
+        <span>東亞移民總和：<strong>${fmtNum(ea)} 人</strong></span>
+        <span>全體移民總和：<strong>${fmtNum(all)} 人</strong></span>
+        <span>東亞佔全體比例：<strong>${pct}%</strong></span>
+      `;
+      document.getElementById("timelineSlider").value = String(pIdx);
+      document.querySelectorAll(".tick-btn").forEach((b, i) => {
+        b.classList.toggle("active", i === pIdx);
+      });
+    }
+
+    function goToPeriod(pIdx, animate = true) {
+      currentIdx = (pIdx + DATA.periods.length) % DATA.periods.length;
+      updateHeaderAndTimeline(currentIdx);
+      const nextLayout = computeLayout(currentIdx, viewMode);
+
+      if (!animate || !currentLayout) {
+        currentLayout = nextLayout;
+        targetLayout = nextLayout;
+        renderSankey(currentLayout, nextLayout);
+        return;
+      }
+
+      if (animFrame) cancelAnimationFrame(animFrame);
+      const startLayout = currentLayout;
+      targetLayout = nextLayout;
+      const duration = Math.min(460, intervalMs * 0.65);
+      const startTime = performance.now();
+
+      function step(now) {
+        const t = Math.min(1, (now - startTime) / duration);
+        const eased = easeInOut(t);
+        currentLayout = interpolateLayout(startLayout, targetLayout, eased);
+        renderSankey(currentLayout, targetLayout);
+        if (t < 1) {
+          animFrame = requestAnimationFrame(step);
+        } else {
+          currentLayout = targetLayout;
+          animFrame = null;
+        }
+      }
+      animFrame = requestAnimationFrame(step);
+    }
+
+    function updatePlayState(playing) {
+      isPlaying = playing;
+      const btn = document.getElementById("playPauseBtn");
+      const status = document.getElementById("playStatusText");
+      if (isPlaying) {
+        btn.textContent = "⏸ 暫停";
+        btn.classList.remove("paused");
+        status.textContent = `自動播放中（每 ${(intervalMs / 1000).toFixed(2).replace(/\.00$/, ".0")} 秒切換）`;
+        restartTimer();
+      } else {
+        btn.textContent = "▶ 播放";
+        btn.classList.add("paused");
+        status.textContent = "已暫停（可拖曳時間軸或點擊上方時段檢視）";
+        if (timerId) {
+          clearInterval(timerId);
+          timerId = null;
+        }
+      }
+    }
+
+    function restartTimer() {
+      if (timerId) clearInterval(timerId);
+      if (isPlaying) {
+        timerId = setInterval(() => {
+          goToPeriod(currentIdx + 1, true);
+        }, intervalMs);
+      }
+    }
+
+    // Initialize timeline ticks
+    (function initTicks() {
+      const grid = document.getElementById("ticksGrid");
+      grid.innerHTML = DATA.periods.map((p, i) => `
+        <button class="tick-btn ${i === 0 ? 'active' : ''}" data-idx="${i}" title="${p}" type="button">${shortTickLabel(p)}</button>
+      `).join("");
+      grid.querySelectorAll(".tick-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          updatePlayState(false);
+          goToPeriod(Number(btn.dataset.idx), true);
+        });
+      });
+    })();
+
+    // Event bindings
+    document.getElementById("playPauseBtn").addEventListener("click", () => {
+      updatePlayState(!isPlaying);
+    });
+
+    document.getElementById("prevBtn").addEventListener("click", () => {
+      updatePlayState(false);
+      goToPeriod(currentIdx - 1, true);
+    });
+
+    document.getElementById("nextBtn").addEventListener("click", () => {
+      updatePlayState(false);
+      goToPeriod(currentIdx + 1, true);
+    });
+
+    document.getElementById("timelineSlider").addEventListener("input", (e) => {
+      updatePlayState(false);
+      goToPeriod(Number(e.target.value), false);
+    });
+
+    document.querySelectorAll(".speed-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".speed-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        intervalMs = Number(btn.dataset.ms);
+        if (isPlaying) updatePlayState(true);
+      });
+    });
+
+    document.querySelectorAll(".mode-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".mode-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        viewMode = btn.dataset.mode;
+        currentLayout = null;
+        goToPeriod(currentIdx, false);
+      });
+    });
+
+    // Initial render + autoplay
+    goToPeriod(0, false);
+    updatePlayState(true);
+  </script>
+</body>
+</html>
